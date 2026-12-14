@@ -1,0 +1,31 @@
+name: Brutal Raw Scan
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '0 */6 * * *' # Jalan otomatis tiap 6 jam
+
+jobs:
+  scan:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write # Biar bisa nyimpen hasil ke repo
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.10'
+
+      - name: Run Scanner
+        run: python scanner.py
+
+      - name: Commit hasil panen
+        run: |
+          git config --local user.email "action@github.com"
+          git config --local user.name "GitHub Action"
+          git add clah_found.txt
+          git commit -m "Update clah_found.txt" || echo "No changes"
+          git push
